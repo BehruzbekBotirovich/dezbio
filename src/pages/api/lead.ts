@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID } from 'astro:env/server';
 
-// Этот маршрут выполняется на сервере (Cloudflare), а не собирается в HTML.
+// Этот маршрут выполняется на сервере (на Vercel — serverless-функция), а не собирается в HTML.
 export const prerender = false;
 
 const esc = (s: unknown) => String(s ?? '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]!).slice(0, 500);
