@@ -4,7 +4,8 @@ import { telegram } from '../../config/telegram.js';
 
 // Переменные окружения (если заданы на хостинге) важнее значений из src/config/telegram.js
 const TELEGRAM_BOT_TOKEN = ENV_TOKEN || telegram.botToken;
-const TELEGRAM_CHAT_ID = ENV_CHAT || telegram.chatId;
+// В переменной окружения можно перечислить несколько id через запятую
+const CHAT_IDS: string[] = ENV_CHAT ? ENV_CHAT.split(',').map((x) => x.trim()).filter(Boolean) : telegram.chatIds;
 
 // Этот маршрут выполняется на сервере (на Vercel — serverless-функция), а не собирается в HTML.
 export const prerender = false;
@@ -18,7 +19,7 @@ export const POST: APIRoute = async ({ request }) => {
   const digits = String(data.phone ?? '').replace(/\D/g, '');
   if (digits.length !== 12 || !digits.startsWith('998')) return new Response('Invalid phone', { status: 422 });
 
-  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
+  if (!TELEGRAM_BOT_TOKEN || !CHAT_IDS.length) {
     console.warn('[lead] TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID не заданы — заявка не отправлена', data);
     return new Response('Telegram is not configured', { status: 503 });
   }
@@ -32,11 +33,22 @@ export const POST: APIRoute = async ({ request }) => {
     `🌐 ${esc(data.lang)} · форма: ${data.source === 'quick' ? 'первый экран' : 'основная'}`,
   ].filter(Boolean).join('\n');
 
-  const tg = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text, parse_mode: 'HTML', disable_web_page_preview: true }),
-  });
-  return tg.ok ? new Response(JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json' } })
-               : new Response('Telegram error', { status: 502 });
+  // Рассылаем всем получателям; заявка считается отправленной, если дошла хотя бы до одного
+  const results = await Promise.all(CHAT_IDS.map(async (chat_id) => {
+    try {
+      const r = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id, text, parse_mode: 'HTML', disable_web_page_preview: true }),
+      });
+      if (!r.ok) console.warn(`[lead] чат ${chat_id}: ${r.status} ${await r.text()}`);
+      return r.ok;
+    } catch (e) {
+      console.warn(`[lead] чат ${chat_id}:`, e);
+      return false;
+    }
+  }));
+  return results.some(Boolean)
+    ? new Response(JSON.stringify({ ok: true, delivered: results.filter(Boolean).length }), { headers: { 'Content-Type': 'application/json' } })
+    : new Response('Telegram error', { status: 502 });
 };
