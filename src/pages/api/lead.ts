@@ -1,5 +1,10 @@
 import type { APIRoute } from 'astro';
-import { TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID } from 'astro:env/server';
+import { TELEGRAM_BOT_TOKEN as ENV_TOKEN, TELEGRAM_CHAT_ID as ENV_CHAT } from 'astro:env/server';
+import { telegram } from '../../config/telegram.js';
+
+// Переменные окружения (если заданы на хостинге) важнее значений из src/config/telegram.js
+const TELEGRAM_BOT_TOKEN = ENV_TOKEN || telegram.botToken;
+const TELEGRAM_CHAT_ID = ENV_CHAT || telegram.chatId;
 
 // Этот маршрут выполняется на сервере (на Vercel — serverless-функция), а не собирается в HTML.
 export const prerender = false;
