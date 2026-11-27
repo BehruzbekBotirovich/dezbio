@@ -2,13 +2,13 @@
 import { defineConfig, envField } from 'astro/config';
 import vue from '@astrojs/vue';
 import sitemap from '@astrojs/sitemap';
-import cloudflare from '@astrojs/cloudflare';
+import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://dezbio.uz', // TODO: заменить на реальный домен
   output: 'static', // страницы собираются в HTML; /api/lead работает на сервере (prerender = false)
-  adapter: cloudflare({ imageService: 'passthrough' }), // картинки уже оптимизированы (webp)
+  adapter: vercel(), // хостинг Vercel: страницы статические, /api/lead — serverless-функция
   integrations: [
     vue(),
     sitemap({ i18n: { defaultLocale: 'ru', locales: { ru: 'ru-RU', uz: 'uz-UZ' } } }),
