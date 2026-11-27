@@ -1,0 +1,5 @@
+---
+import { site } from '../data/site';
+interface Props { label: string }
+---
+{site.draft && <span class="draft">{Astro.props.label}</span>}

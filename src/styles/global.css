@@ -1,0 +1,53 @@
+@import "tailwindcss";
+@import "@fontsource/sofia-sans-extra-condensed/700.css";
+@import "@fontsource/sofia-sans-extra-condensed/800.css";
+@import "@fontsource-variable/onest";
+
+/* Бренд Dezbio: светлая тема, зелёный из логотипа */
+@theme {
+  --color-ink: #0f1a12;
+  --color-muted: #5b6658;
+  --color-line: #e3e8de;
+  --color-paper: #f3f4f1;
+  --color-paper-2: #eaeee5;
+  --color-brand: #4e7f1c;      /* кнопки: белый текст 5:1 */
+  --color-brand-600: #3f6a15;
+  --color-olive: #5f8f24;      /* большие зелёные панели, как в образце */
+  --color-accent: #3f8a12;     /* зелёный текст на белом */
+  --color-lime: #9dff3a;       /* акцент на тёмном */
+  --color-night: #0b130d;
+  --font-display: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
+  --font-sans: "Onest Variable", system-ui, sans-serif;
+  --radius-card: 22px;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  body { @apply bg-white text-ink font-sans; font-size: 17px; line-height: 1.6; overflow-x: clip; }
+  h1, h2, h3 { @apply font-display uppercase; font-weight: 800; line-height: .92; letter-spacing: -.005em; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 6px; }
+  [id] { scroll-margin-top: 88px; }
+}
+
+@utility btn { @apply inline-flex items-center justify-center gap-2.5 min-h-[52px] px-6 rounded-xl font-semibold text-[15px] uppercase tracking-wide transition; }
+@utility btn-primary { @apply btn bg-brand text-white hover:bg-brand-600; }
+@utility btn-ghost { @apply btn border border-line bg-white text-ink hover:border-ink; }
+@utility btn-lime { @apply btn bg-lime text-night hover:brightness-95; }
+@utility btn-white { @apply btn bg-white text-ink hover:bg-paper; }
+
+@layer components {
+  .wrap { width: min(1280px, 100% - 48px); margin-inline: auto; }
+  .eyebrow { @apply inline-flex items-center gap-2 rounded-full bg-paper px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[.12em] text-muted; }
+  .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--color-olive); }
+  .eyebrow-light { @apply bg-white text-ink; }
+  .h2 { font-size: clamp(44px, 6vw, 84px); }
+  .card { @apply rounded-[var(--radius-card)] border border-line bg-white; }
+  .draft { @apply inline-flex items-center rounded-full border border-dashed border-amber-500 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-amber-700 align-middle; }
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.2,.7,.1,1), transform .8s cubic-bezier(.2,.7,.1,1); }
+  .reveal.in { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}

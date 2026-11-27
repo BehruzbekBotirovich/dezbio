@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Hero from '../../components/Hero.astro';
+import Sections from '../../components/Sections.astro';
+import { useT } from '../../i18n';
+const lang = 'uz';
+const t = useT(lang);
+---
+<Base t={t} lang={lang}>
+  <Header t={t} lang={lang} />
+  <main>
+    <Hero t={t} lang={lang} />
+    <Sections t={t} lang={lang} />
+  </main>
+</Base>

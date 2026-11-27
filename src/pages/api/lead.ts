@@ -1,0 +1,37 @@
+import type { APIRoute } from 'astro';
+import { TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID } from 'astro:env/server';
+
+// Этот маршрут выполняется на сервере (Cloudflare), а не собирается в HTML.
+export const prerender = false;
+
+const esc = (s: unknown) => String(s ?? '').replace(/[<>&]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]!).slice(0, 500);
+
+export const POST: APIRoute = async ({ request }) => {
+  let data: Record<string, unknown>;
+  try { data = await request.json(); } catch { return new Response('Bad request', { status: 400 }); }
+
+  const digits = String(data.phone ?? '').replace(/\D/g, '');
+  if (digits.length !== 12 || !digits.startsWith('998')) return new Response('Invalid phone', { status: 422 });
+
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
+    console.warn('[lead] TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID не заданы — заявка не отправлена', data);
+    return new Response('Telegram is not configured', { status: 503 });
+  }
+
+  const text = [
+    '🟢 <b>Новая заявка с сайта Dezbio</b>',
+    `📞 <b>${esc(data.phone)}</b>`,
+    data.name ? `👤 ${esc(data.name)}` : '',
+    data.problem ? `🪳 ${esc(data.problem)}` : '',
+    data.summary ? `🧮 ${esc(data.summary)}` : '',
+    `🌐 ${esc(data.lang)} · форма: ${data.source === 'quick' ? 'первый экран' : 'основная'}`,
+  ].filter(Boolean).join('\n');
+
+  const tg = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text, parse_mode: 'HTML', disable_web_page_preview: true }),
+  });
+  return tg.ok ? new Response(JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json' } })
+               : new Response('Telegram error', { status: 502 });
+};

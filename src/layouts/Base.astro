@@ -1,0 +1,50 @@
+---
+import '../styles/global.css';
+import { site } from '../data/site';
+import type { Dict, Locale } from '../i18n';
+interface Props { t: Dict; lang: Locale }
+const { t, lang } = Astro.props;
+const url = new URL(`/${lang}/`, site.url);
+const ldjson = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: site.name,
+  url: url.href,
+  telephone: site.phones[0].tel,
+  email: site.email,
+  address: { '@type': 'PostalAddress', addressLocality: 'Tashkent', addressCountry: 'UZ', streetAddress: t.footer.address },
+  openingHours: 'Mo-Su 00:00-23:59',
+  areaServed: 'Tashkent',
+  foundingDate: String(site.since),
+};
+---
+<!doctype html>
+<html lang={t.htmlLang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{t.meta.title}</title>
+  <meta name="description" content={t.meta.description} />
+  <link rel="canonical" href={url.href} />
+  <link rel="alternate" hreflang="ru" href={new URL('/ru/', site.url).href} />
+  <link rel="alternate" hreflang="uz" href={new URL('/uz/', site.url).href} />
+  <link rel="alternate" hreflang="x-default" href={new URL('/ru/', site.url).href} />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={t.meta.title} />
+  <meta property="og:description" content={t.meta.description} />
+  <meta property="og:url" content={url.href} />
+  <meta property="og:image" content={new URL('/images/bc-work-6.webp', site.url).href} />
+  <meta property="og:locale" content={lang === 'ru' ? 'ru_RU' : 'uz_UZ'} />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script type="application/ld+json" set:html={JSON.stringify(ldjson)} />
+</head>
+<body>
+  <slot />
+  <script>
+    // Плавное появление блоков при прокрутке
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  </script>
+</body>
+</html>
