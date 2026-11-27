@@ -138,8 +138,8 @@ const uz: Dict = {
     title: "So'z bilan emas, hujjat bilan ishlaymiz",
     text: 'Yuridik shaxslarga nusxalarni shartnoma bilan birga beramiz.',
     items: [
-      { t: 'Litsenziya', d: 'Dezinfeksiya ishlarini bajarish uchun' },
-      { t: 'Sertifikatlar', d: 'Barcha qo‘llaniladigan preparatlarga' },
+      { t: 'Litsenziya', d: "SSV № 075057, 14.04.2028 gacha amal qiladi" },
+      { t: 'Faoliyat turi', d: 'Dezinfeksiya, dezinseksiya, deratizatsiya' },
       { t: "Ro'yxatdan o'tish", d: "Davlat ro'yxatidan o'tganlik guvohnomasi" },
     ],
     placeholder: 'Hujjat skani',

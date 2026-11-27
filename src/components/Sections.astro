@@ -11,6 +11,9 @@ const svcKeys: ServiceKey[] = ['insect', 'dis', 'rat', 'odor'];
 const svcDims: Record<ServiceKey, [number, number]> = { insect: [387, 595], dis: [426, 688], rat: [348, 552], odor: [304, 669] };
 const svcNames = Object.fromEntries(svcKeys.map((k) => [k, t.services.items[k].title])) as Record<ServiceKey, string>;
 const P = t.form.problems;
+// Сканы документов лежат в public/docs/. Чтобы заменить — положите новый файл с тем же именем.
+// Если для документа поставить null, вместо скана будет заглушка.
+const docImg: (string | null)[] = ['/docs/license.webp', '/docs/license-page2.webp', '/docs/registration.webp'];
 const problemBySvc: Record<ServiceKey, string> = { insect: P[0], rat: P[5], dis: P[10], odor: P[9] };
 const fmt = (n: number) => n.toLocaleString('ru-RU').replace(/ /g, ' ');
 const unit = lang === 'ru' ? 'м²' : 'm²';
@@ -196,15 +199,30 @@ const arc = [
     <div class="reveal grid gap-3 sm:grid-cols-3 sm:gap-4">
       {t.docs.items.map((d, i) => (
         <figure class={`flex min-w-0 items-center gap-4 rounded-2xl bg-paper p-3 sm:block ${i === 1 ? 'lg:-translate-y-4' : ''}`}>
-          <div class="flex aspect-[3/4] w-16 shrink-0 flex-col gap-1.5 rounded-lg bg-white p-2 shadow-sm sm:w-auto sm:gap-2 sm:rounded-xl sm:p-4">
-            <span class="h-2 w-2/3 rounded bg-olive/50"></span><span class="h-1.5 w-full rounded bg-line"></span><span class="h-1.5 w-5/6 rounded bg-line"></span><span class="h-1.5 w-4/6 rounded bg-line"></span>
-            <span class="mt-auto hidden self-end text-[10px] text-muted sm:inline">{t.docs.placeholder}</span>
-          </div>
+          {docImg[i] ? (
+            <button type="button" class="doc-open group block aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-lg bg-white shadow-sm sm:w-full sm:rounded-xl" data-src={docImg[i]} data-title={d.t} aria-label={d.t}>
+              <img src={docImg[i]} alt={d.t} loading="lazy" class="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105" />
+            </button>
+          ) : (
+            <div class="flex aspect-[3/4] w-16 shrink-0 flex-col gap-1.5 rounded-lg bg-white p-2 shadow-sm sm:w-auto sm:gap-2 sm:rounded-xl sm:p-4">
+              <span class="h-2 w-2/3 rounded bg-olive/50"></span><span class="h-1.5 w-full rounded bg-line"></span><span class="h-1.5 w-5/6 rounded bg-line"></span><span class="h-1.5 w-4/6 rounded bg-line"></span>
+              <span class="mt-auto hidden self-end text-[10px] text-muted sm:inline">{t.docs.placeholder}</span>
+            </div>
+          )}
           <figcaption class="px-1 sm:mt-3"><b class="block font-display text-[22px] font-extrabold uppercase leading-none">{d.t}</b><span class="mt-1 block text-[13px] leading-snug text-muted sm:text-[12px]">{d.d}</span></figcaption>
         </figure>
       ))}
     </div>
   </div>
+  {docImg.some(Boolean) && (
+    <dialog id="docView" class="m-auto max-h-[92vh] w-[min(720px,94vw)] rounded-2xl bg-white p-0 backdrop:bg-ink/70">
+      <div class="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
+        <b id="docTitle" class="font-display text-[22px] font-extrabold uppercase"></b>
+        <button type="button" class="doc-close flex h-10 w-10 items-center justify-center rounded-full bg-paper text-xl" aria-label="×">×</button>
+      </div>
+      <img id="docImg" src="" alt="" class="block max-h-[80vh] w-full object-contain" />
+    </dialog>
+  )}
 </section>
 
 <!-- ОТЗЫВЫ: зелёная полоса -->
@@ -249,18 +267,47 @@ const arc = [
   </div>
 </section>
 
-<!-- КЛИЕНТЫ: плитки -->
+<!-- КЛИЕНТЫ: бегущие ленты логотипов на серой полосе -->
 <section class="pb-16 lg:pb-24" aria-labelledby="clients-h">
   <div class="wrap">
-    <div class="reveal mb-8 flex flex-wrap items-end justify-between gap-6">
+    <div class="reveal mb-8 flex flex-wrap items-end justify-between gap-6 lg:mb-10">
       <div><span class="eyebrow">{t.clients.eyebrow}</span><h2 id="clients-h" class="h2 mt-4">{t.clients.title}</h2></div>
       <p class="max-w-[360px] text-muted">{t.clients.text}</p>
     </div>
-    <div class="reveal grid grid-cols-2 gap-3 rounded-[28px] bg-paper p-3 sm:grid-cols-4">
-      {clients.map((c) => <div class="flex h-24 items-center justify-center rounded-2xl bg-white px-4 text-center font-display text-[22px] sm:text-[28px] font-extrabold uppercase leading-none text-ink/70 transition hover:text-ink">{c}</div>)}
+  </div>
+  <div class="reveal relative overflow-hidden bg-paper py-7 sm:py-10">
+    <div class="clients-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <ul class="sr-only">{clients.map((c) => <li>{c.name}</li>)}</ul>
+    <div class="clients-mask relative grid gap-3 sm:gap-4" aria-hidden="true">
+      {[clients.slice(0, 10), clients.slice(10)].map((row, r) => (
+        <div class="overflow-hidden">
+          <div class={`marquee flex w-max ${r ? 'marquee-rev' : ''}`}>
+            {[...row, ...row].map((c) => (
+              <span class="mr-3 grid h-[104px] w-[200px] shrink-0 place-items-center rounded-xl border border-line bg-white px-6 sm:mr-4 sm:h-[150px] sm:w-[300px] sm:px-9">
+                <img src={c.logo} alt="" loading="lazy" class="max-h-[64px] w-auto max-w-full rounded-md object-contain sm:max-h-[92px]" />
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   </div>
 </section>
+
+<style>
+  .clients-grid {
+    opacity: .5;
+    background-image: linear-gradient(to right, rgb(15 26 18 / .06) 1px, transparent 1px), linear-gradient(to bottom, rgb(15 26 18 / .06) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .clients-mask { mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
+  @media (min-width: 640px) { .clients-mask { mask-image: linear-gradient(to right, transparent, #000 96px, #000 calc(100% - 96px), transparent); } }
+  .marquee { animation: marquee 60s linear infinite; }
+  .marquee-rev { animation-direction: reverse; animation-duration: 70s; }
+  .clients-mask:hover .marquee { animation-play-state: paused; }
+  @keyframes marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+  @media (prefers-reduced-motion: reduce) { .marquee { animation: none; } }
+</style>
 
 <!-- FAQ -->
 <section id="faq" class="pb-16 lg:pb-24">
@@ -340,6 +387,22 @@ const arc = [
     a.addEventListener('click', () => dispatchEvent(new CustomEvent('dezbio:service', { detail: a.dataset.svc }))));
   document.querySelectorAll<HTMLElement>('.pest').forEach((a) =>
     a.addEventListener('click', () => { const detail = { problem: a.dataset.problem }; (window as any).__dezbioPrefill = detail; dispatchEvent(new CustomEvent('dezbio:prefill', { detail })); }));
+  const dv = document.getElementById('docView') as HTMLDialogElement | null;
+  document.querySelectorAll<HTMLElement>('.doc-open').forEach((b) => b.addEventListener('click', () => {
+    if (!dv) return;
+    (document.getElementById('docImg') as HTMLImageElement).src = b.dataset.src || '';
+    (document.getElementById('docImg') as HTMLImageElement).alt = b.dataset.title || '';
+    document.getElementById('docTitle')!.textContent = b.dataset.title || '';
+    dv.showModal();
+  }));
+  // на телефоне превью маленькое — открываем документ по тапу на всю карточку
+  document.querySelectorAll<HTMLElement>('.doc-open').forEach((b) => {
+    const fig = b.closest('figure');
+    fig?.classList.add('cursor-pointer');
+    fig?.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('.doc-open')) b.click(); });
+  });
+  dv?.querySelector('.doc-close')?.addEventListener('click', () => dv.close());
+  dv?.addEventListener('click', (e) => { if (e.target === dv) dv.close(); });
   const track = document.getElementById('revTrack');
   document.querySelectorAll<HTMLElement>('.rev-nav').forEach((b) =>
     b.addEventListener('click', () => track?.scrollBy({ left: Number(b.dataset.dir) * 400, behavior: 'smooth' })));

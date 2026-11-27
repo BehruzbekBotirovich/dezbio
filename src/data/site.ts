@@ -49,4 +49,10 @@ export const pestImages = [
 
 export const teamImages = ['/images/bc-work-3.webp', '/images/bc-work-8.webp', '/images/bc-work-4.webp', '/images/bc-work-7.webp'];
 
-export const clients = ['IT Park', 'Uzkabel', 'Artel', 'Anor Bank', 'Ipoteka Bank', 'Davr Bank', 'EVOS', 'Wok'];
+// Логотипы клиентов (public/images/clients). Взяты со старого сайта bioclean.uz.
+export const clients: { name: string; logo: string }[] = [
+  ['Anorbank', 'anorbank'], ['IT Park', 'it-park'], ['Hyatt Regency', 'hayat-regency'], ['Artel', 'artel'], ['Uzkabel', 'uzkabel'],
+  ['Davr Bank', 'davrbank'], ['EVOS', 'evos'], ['British Embassy', 'british-embassy'], ['Ipoteka Bank', 'ipoteka'], ['Golden House', 'gh'],
+  ['Wok', 'wok'], ['ШОС', 'shos'], ['Bon!', 'bon'], ['Ecobozor', 'ecobozor'], ['Embassy of India', 'indian-embassy'],
+  ['Street 77', 'street77'], ['Gold Step Invest', 'gsi'], ['Cheers', 'cheers'], ['Toshkent gullari', 'toshkentgullari'], ['Yalpiz', 'yalpiz'],
+].map(([name, f]) => ({ name, logo: `/images/clients/${f}.webp` }));
