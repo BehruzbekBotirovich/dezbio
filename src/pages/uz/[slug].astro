@@ -1,0 +1,9 @@
+---
+import PestPage from '../../components/PestPage.astro';
+import { pests } from '../../data/pests';
+export function getStaticPaths() {
+  return pests.map((pest) => ({ params: { slug: pest.slug.uz }, props: { pest } }));
+}
+const { pest } = Astro.props;
+---
+<PestPage lang="uz" pest={pest} />

@@ -10,7 +10,6 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.6",
     "@astrojs/vercel": "^11.0.22",
     "@astrojs/vue": "^7.1.6",
     "@fontsource-variable/onest": "^5.3.1",

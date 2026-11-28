@@ -1,43 +1,123 @@
 ---
 import '../styles/global.css';
-import { site } from '../data/site';
+// Шрифты первого экрана грузим заранее, чтобы заголовок не «прыгал»
+import sofiaCyr from '@fontsource/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-cyrillic-800-normal.woff2?url';
+import sofiaLat from '@fontsource/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-800-normal.woff2?url';
+import onestCyr from '@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2?url';
+import onestLat from '@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url';
+import { site, districts } from '../data/site';
 import type { Dict, Locale } from '../i18n';
-interface Props { t: Dict; lang: Locale }
-const { t, lang } = Astro.props;
-const url = new URL(`/${lang}/`, site.url);
-const ldjson = {
+interface Props {
+  t: Dict; lang: Locale;
+  title?: string; description?: string;
+  image?: string;                  // картинка для соцсетей 1200×630 (public/og)
+  paths?: Record<Locale, string>;  // адрес страницы на каждом языке, например { ru: '/ru/klopy/', uz: '/uz/qandalalar/' }
+  ld?: object[];                   // дополнительная разметка schema.org
+  noindex?: boolean;               // не показывать страницу в поиске (404)
+}
+const {
+  t, lang, title = t.meta.title, description = t.meta.description,
+  image = `/og/${lang}.jpg`, paths = { ru: '/ru/', uz: '/uz/' }, ld = [], noindex = false,
+} = Astro.props;
+const abs = (p: string) => new URL(p, site.url).href;
+const url = abs(paths[lang]);
+const home = abs(`/${lang}/`);
+const fonts = lang === 'ru' ? [sofiaCyr, onestCyr] : [sofiaLat, onestLat];
+
+// Организация: одна на весь сайт (@id), страницы ссылаются на неё
+const business = {
   '@context': 'https://schema.org',
   '@type': 'LocalBusiness',
+  '@id': abs('/#business'),
   name: site.name,
-  url: url.href,
+  description: t.meta.description,
+  url: home,
+  logo: abs('/icon-512.png'),
+  image: [abs('/images/dz-about.webp'), abs(`/og/${lang}.jpg`)],
   telephone: site.phones[0].tel,
   email: site.email,
-  address: { '@type': 'PostalAddress', addressLocality: 'Tashkent', addressCountry: 'UZ', streetAddress: t.footer.address },
-  openingHours: 'Mo-Su 00:00-23:59',
-  areaServed: 'Tashkent',
+  priceRange: 'от 300 000 UZS',
+  currenciesAccepted: 'UZS',
+  paymentAccepted: 'Cash, Card, Bank transfer',
+  address: { '@type': 'PostalAddress', streetAddress: t.footer.address, addressLocality: 'Tashkent', addressCountry: 'UZ' },
+  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
+  areaServed: [
+    { '@type': 'City', name: lang === 'ru' ? 'Ташкент' : 'Toshkent' },
+    ...districts[lang].map((name) => ({ '@type': 'AdministrativeArea', name })),
+  ],
+  openingHoursSpecification: [{
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    opens: '00:00', closes: '23:59',
+  }],
+  contactPoint: site.phones.map((p) => ({ '@type': 'ContactPoint', telephone: p.tel, contactType: 'customer service', availableLanguage: ['ru', 'uz'] })),
+  sameAs: [site.telegram, site.instagram],
   foundingDate: String(site.since),
 };
+const { yandexMetrika, ga4 } = site.analytics;
 ---
 <!doctype html>
 <html lang={t.htmlLang}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{t.meta.title}</title>
-  <meta name="description" content={t.meta.description} />
-  <link rel="canonical" href={url.href} />
-  <link rel="alternate" hreflang="ru" href={new URL('/ru/', site.url).href} />
-  <link rel="alternate" hreflang="uz" href={new URL('/uz/', site.url).href} />
-  <link rel="alternate" hreflang="x-default" href={new URL('/ru/', site.url).href} />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  {noindex ? <meta name="robots" content="noindex, follow" /> : <>
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href={url} />
+    <link rel="alternate" hreflang="ru" href={abs(paths.ru)} />
+    <link rel="alternate" hreflang="uz" href={abs(paths.uz)} />
+    <link rel="alternate" hreflang="x-default" href={abs(paths.ru)} />
+  </>}
+  {fonts.map((f) => <link rel="preload" href={f} as="font" type="font/woff2" crossorigin />)}
+
+  <!-- Соцсети и мессенджеры (Telegram, WhatsApp, Facebook) -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content={t.meta.title} />
-  <meta property="og:description" content={t.meta.description} />
-  <meta property="og:url" content={url.href} />
-  <meta property="og:image" content={new URL('/images/bc-work-6.webp', site.url).href} />
+  <meta property="og:site_name" content="Dezbio" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={url} />
+  <meta property="og:image" content={abs(image)} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={title} />
   <meta property="og:locale" content={lang === 'ru' ? 'ru_RU' : 'uz_UZ'} />
-  <meta name="theme-color" content="#ffffff" />
+  <meta property="og:locale:alternate" content={lang === 'ru' ? 'uz_UZ' : 'ru_RU'} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={abs(image)} />
+
+  <!-- Иконки -->
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <script type="application/ld+json" set:html={JSON.stringify(ldjson)} />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="format-detection" content="telephone=no" />
+
+  {site.verification.google && <meta name="google-site-verification" content={site.verification.google} />}
+  {site.verification.yandex && <meta name="yandex-verification" content={site.verification.yandex} />}
+
+  <script type="application/ld+json" set:html={JSON.stringify(business)} />
+  {ld.map((x) => <script type="application/ld+json" set:html={JSON.stringify(x)} />)}
+
+  {yandexMetrika && (
+    <script is:inline define:vars={{ id: Number(yandexMetrika) }}>
+      (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();
+      for (var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}
+      k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+      (window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');
+      ym(id,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true}); window.__ym=id;
+    </script>
+  )}
+  {ga4 && <>
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ga4}`}></script>
+    <script is:inline define:vars={{ ga4 }}>
+      window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',ga4);
+    </script>
+  </>}
 </head>
 <body>
   <slot />

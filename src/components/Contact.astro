@@ -1,0 +1,25 @@
+---
+// Финальный призыв с полной формой заявки. Используется на главной и на страницах вредителей.
+import LeadForm from './vue/LeadForm.vue';
+import { site } from '../data/site';
+import type { Dict, Locale } from '../i18n';
+interface Props { t: Dict; lang: Locale; title?: string; text?: string; problem?: string }
+const { t, lang, title = t.final.title, text = t.final.text, problem } = Astro.props;
+---
+<section id="contact" class="pb-16 lg:pb-24">
+  <div class="wrap">
+    <div class="reveal relative grid gap-8 overflow-hidden rounded-[28px] bg-olive p-6 text-white sm:p-10 lg:grid-cols-[1fr_.9fr] lg:items-center lg:p-14">
+      <div class="relative">
+        <h2 class="text-[clamp(40px,5vw,76px)] [text-wrap:balance]">{title}</h2>
+        <p class="mt-5 max-w-[460px] text-[18px] text-white/85">{text}</p>
+        <div class="mt-7 grid gap-1">
+          {site.phones.map((p) => <a class="font-display text-[clamp(32px,3.2vw,44px)] font-extrabold leading-tight hover:underline" href={`tel:${p.tel}`}>{p.display}</a>)}
+        </div>
+        <p class="mt-3 text-white/75">{t.footer.hours}</p>
+      </div>
+      <div class="relative rounded-[22px] bg-white p-6 text-ink sm:p-8">
+        <LeadForm client:visible t={t.form} lang={lang} variant="full" contact={site.phones[0]} defaultProblem={problem} />
+      </div>
+    </div>
+  </div>
+</section>

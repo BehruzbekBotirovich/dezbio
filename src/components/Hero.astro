@@ -9,7 +9,7 @@ const h = t.hero;
 <section class="relative overflow-hidden">
   <div class="wrap relative grid min-h-[640px] items-center gap-8 pb-12 pt-8 lg:grid-cols-[1.05fr_1fr] lg:pb-0 xl:pr-[300px]">
     <!-- Текст -->
-    <div class="reveal relative z-10 lg:pb-14">
+    <div class="hero-in relative z-10 lg:pb-14">
       <h1 class="text-[clamp(56px,7vw,104px)]">{h.title}</h1>
       <p class="mt-4 flex flex-wrap items-end gap-x-3 font-display text-[clamp(32px,3.4vw,50px)] font-extrabold uppercase leading-[1.08]">
         <span>{h.rotPrefix}</span>
@@ -34,10 +34,10 @@ const h = t.hero;
     </div>
 
     <!-- Специалист на белом фоне + тонкий круг, как в образце -->
-    <div class="reveal relative h-[420px] self-end lg:h-[620px]" style="transition-delay:.12s">
+    <div class="hero-in relative h-[420px] self-end lg:h-[620px]" style="animation-delay:.08s">
       <div class="absolute left-1/2 top-1/2 aspect-square w-[min(560px,110%)] -translate-x-1/2 -translate-y-[46%] rounded-full border border-line" aria-hidden="true"></div>
       <div class="absolute left-1/2 top-1/2 aspect-square w-[min(420px,82%)] -translate-x-1/2 -translate-y-[46%] rounded-full bg-paper" aria-hidden="true"></div>
-      <img src="/images/hero-specialist.webp" alt={h.photoAlt} width="304" height="669" fetchpriority="high"
+      <img src="/images/hero-specialist.webp" alt={h.photoAlt} width="493" height="1100" fetchpriority="high"
         class="absolute bottom-0 left-1/2 h-full w-auto max-w-none -translate-x-1/2 object-contain" />
       <p class="absolute bottom-6 left-1/2 hidden -translate-x-[115%] items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-medium shadow-[0_10px_30px_rgba(15,26,18,.12)] lg:flex">
         <span class="inline-block h-2 w-2 rounded-full bg-accent"></span>{h.badge}
@@ -46,8 +46,8 @@ const h = t.hero;
   </div>
 
   <!-- Карточка заявки прижата к правому краю экрана, сверху выглядывает таракан -->
-  <aside class="reveal relative mx-6 mb-12 mt-16 rounded-[24px] bg-paper p-7 pt-14 xl:absolute xl:mt-0 xl:right-0 xl:top-1/2 xl:mx-0 xl:mb-0 xl:w-[360px] xl:-translate-y-[30%] xl:rounded-r-none xl:pr-10" style="transition-delay:.24s" aria-labelledby="quick-h">
-    <img src="/images/roach-cut.webp" alt="" width="351" height="360" class="roach pointer-events-none absolute -top-[74px] left-6 w-[120px] -rotate-[18deg] drop-shadow-[0_8px_10px_rgba(0,0,0,.18)]" />
+  <aside class="hero-in relative mx-6 mb-12 mt-16 rounded-[24px] bg-paper p-7 pt-14 xl:absolute xl:mt-0 xl:right-0 xl:top-1/2 xl:mx-0 xl:mb-0 xl:w-[360px] xl:-translate-y-[30%] xl:rounded-r-none xl:pr-10" style="animation-delay:.16s" aria-labelledby="quick-h">
+    <img src="/images/roach-cut.webp" alt="" width="240" height="246" loading="lazy" decoding="async" class="roach pointer-events-none absolute -top-[74px] left-6 w-[120px] -rotate-[18deg] drop-shadow-[0_8px_10px_rgba(0,0,0,.18)]" />
     <span class="absolute -top-[52px] left-[130px] rounded-lg bg-ink px-2.5 py-1 font-display text-[18px] font-extrabold uppercase leading-none text-white">{lang === 'ru' ? 'Нет!' : "Yo'q!"}</span>
     <h2 id="quick-h" class="text-[36px]">{h.quickTitle}</h2>
     <p class="mb-4 mt-2 text-[15px] text-muted">{h.quickText}</p>

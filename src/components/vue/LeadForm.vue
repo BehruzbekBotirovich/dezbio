@@ -7,11 +7,12 @@ const props = defineProps<{
   lang: string;
   variant: 'quick' | 'full';
   contact: { display: string; tel: string };
+  defaultProblem?: string; // на странице вредителя он выбран заранее
 }>();
 
 const name = ref('');
 const phone = ref('');
-const problem = ref(props.t.problems[0]);
+const problem = ref(props.defaultProblem && props.t.problems.includes(props.defaultProblem) ? props.defaultProblem : props.t.problems[0]);
 const summary = ref('');
 const state = ref<'idle' | 'sending' | 'done' | 'error'>('idle');
 const phoneInvalid = ref(false);
@@ -40,6 +41,19 @@ onMounted(() => {
 });
 onBeforeUnmount(() => removeEventListener('dezbio:prefill', onPrefill));
 
+// Метки рекламы (utm_*) запоминаем при первом заходе, чтобы видеть в Telegram, откуда пришла заявка
+const UTM_KEY = 'dezbio:utm';
+const readUtm = (): string => {
+  const q = new URLSearchParams(location.search);
+  const fresh = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']
+    .map((k) => (q.get(k) ? `${k.slice(4)}=${q.get(k)}` : '')).filter(Boolean).join(' · ');
+  try {
+    if (fresh) sessionStorage.setItem(UTM_KEY, fresh);
+    return fresh || sessionStorage.getItem(UTM_KEY) || '';
+  } catch { return fresh; }
+};
+onMounted(readUtm);
+
 async function submit() {
   if (!valid.value) { phoneInvalid.value = true; phoneEl.value?.focus(); return; }
   state.value = 'sending';
@@ -49,10 +63,13 @@ async function submit() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name: name.value.trim(), phone: phone.value, lang: props.lang, source: props.variant,
-        problem: props.variant === 'full' ? problem.value : '', summary: summary.value,
+        problem: props.variant === 'full' ? problem.value : (props.defaultProblem ?? ''), summary: summary.value,
+        page: location.pathname, utm: readUtm(),
       }),
     });
     state.value = res.ok ? 'done' : 'error';
+    // цель «заявка» для Метрики и Google Analytics (если подключены)
+    if (res.ok) try { const w = window as any; if (w.ym && w.__ym) w.ym(w.__ym, 'reachGoal', 'lead'); w.gtag?.('event', 'generate_lead', { form: props.variant }); } catch {}
   } catch { state.value = 'error'; }
 }
 </script>

@@ -4,10 +4,19 @@ import Header from '../../components/Header.astro';
 import Hero from '../../components/Hero.astro';
 import Sections from '../../components/Sections.astro';
 import { useT } from '../../i18n';
+import { site } from '../../data/site';
 const lang = 'uz';
 const t = useT(lang);
+// Разметка для поиска: сайт и частые вопросы (могут показываться прямо в выдаче)
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Dezbio', url: new URL(`/${lang}/`, site.url).href, inLanguage: lang },
+  {
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: t.faq.items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
 ---
-<Base t={t} lang={lang}>
+<Base t={t} lang={lang} ld={ld}>
   <Header t={t} lang={lang} />
   <main>
     <Hero t={t} lang={lang} />

@@ -1,0 +1,35 @@
+---
+// Страница «не найдено» (не индексируется)
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { pests, pestUrl } from '../data/pests';
+import { site } from '../data/site';
+import { useT } from '../i18n';
+const t = useT('ru');
+---
+<Base t={t} lang="ru" title="Страница не найдена — Dezbio" description="Такой страницы нет. Перейдите на главную Dezbio или выберите вредителя." noindex>
+  <Header t={t} lang="ru" />
+  <main class="wrap py-16 lg:py-24">
+    <div class="grid gap-10 lg:grid-cols-[1.1fr_.9fr] lg:items-center">
+      <div>
+        <span class="eyebrow">Ошибка 404</span>
+        <h1 class="mt-5 text-[clamp(48px,7vw,104px)]">Такой страницы нет</h1>
+        <p class="mt-5 max-w-[520px] text-[18px] text-muted">Возможно, ссылка устарела. Начните с главной или выберите, от кого нужно избавиться. <span lang="uz">Bunday sahifa yo‘q — <a class="text-accent underline" href="/uz/">bosh sahifaga</a> o‘ting.</span></p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a class="btn-primary" href="/ru/">На главную</a>
+          <a class="btn-ghost" href={`tel:${site.phones[0].tel}`}>{site.phones[0].display}</a>
+        </div>
+      </div>
+      <ul class="grid grid-cols-3 gap-3">
+        {pests.map((p) => (
+          <li><a href={pestUrl('ru', p)} class="group block rounded-2xl bg-paper p-3 text-center transition hover:bg-paper-2">
+            <img src={p.img} alt="" loading="lazy" class="mx-auto h-16 w-auto object-contain transition group-hover:scale-110 sm:h-20" />
+            <span class="mt-2 block font-display text-[18px] font-extrabold uppercase leading-none">{p.ru.name}</span>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  </main>
+  <Footer t={t} lang="ru" />
+</Base>

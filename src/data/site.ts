@@ -3,7 +3,8 @@
 
 export const site = {
   name: 'Dezbio',
-  url: 'https://dezbio.uz',
+  /** Адрес сайта берётся из astro.config.mjs (SITE_URL или адрес на Vercel). */
+  url: import.meta.env.SITE as string,
   /** Пока true — у блоков с примерами виден жёлтый значок «пример». */
   draft: true,
   phones: [
@@ -14,6 +15,21 @@ export const site = {
   instagram: 'https://instagram.com/bioclean.uz', // TODO: новый аккаунт Dezbio
   email: 'Uzbioclean@gmail.com',
   since: 2017,
+  /** Координаты офиса для карт и поиска (пока — центр Мирзо-Улугбекского района, уточните). */
+  geo: { lat: 41.3385, lng: 69.3346 },
+  /**
+   * Коды подтверждения сайта. Вставьте значение content из мета-тега, который выдаст сервис:
+   * Google Search Console → «HTML-тег», Яндекс Вебмастер → «Метатег».
+   */
+  verification: { google: '', yandex: '' },
+  /** Аналитика: номер счётчика Яндекс Метрики (только цифры) и ID Google Analytics 4 (G-XXXXXXX). Пусто — не подключается. */
+  analytics: { yandexMetrika: '', ga4: '' },
+};
+
+/** Районы Ташкента — для подвала и разметки (локальный поиск: «дезинфекция Юнусабад» и т. п.). */
+export const districts = {
+  ru: ['Алмазар', 'Бектемир', 'Мирабад', 'Мирзо-Улугбек', 'Сергели', 'Учтепа', 'Чиланзар', 'Шайхантахур', 'Юнусабад', 'Яккасарай', 'Яшнабад', 'Янгихаёт'],
+  uz: ['Olmazor', 'Bektemir', 'Mirobod', 'Mirzo Ulug‘bek', 'Sergeli', 'Uchtepa', 'Chilonzor', 'Shayxontohur', 'Yunusobod', 'Yakkasaroy', 'Yashnobod', 'Yangihayot'],
 };
 
 /** Ключи услуг: используются в калькуляторе, карточках и форме. */
@@ -47,7 +63,7 @@ export const pestImages = [
   '/images/cut-rat.webp', '/images/cut-scorpion.webp', '/images/cut-moth.webp', '/images/cut-mold.webp',
 ];
 
-export const teamImages = ['/images/bc-work-3.webp', '/images/bc-work-8.webp', '/images/bc-work-4.webp', '/images/bc-work-7.webp'];
+export const teamImages = ['/images/team-1.webp', '/images/team-2.webp', '/images/team-3.webp', '/images/team-4.webp'];
 
 // Логотипы клиентов (public/images/clients). Взяты со старого сайта bioclean.uz.
 export const clients: { name: string; logo: string }[] = [

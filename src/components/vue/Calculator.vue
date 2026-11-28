@@ -88,7 +88,7 @@ const fill = computed(() => ((area.value - pricing.minArea) / (pricing.maxArea -
 </template>
 
 <style scoped>
-.calc-range { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 6px; background: linear-gradient(90deg, #5f8f24 var(--fill), #e3e8de var(--fill)); }
-.calc-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid #5f8f24; box-shadow: 0 2px 8px rgba(0,0,0,.15); cursor: grab; }
-.calc-range::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 2px solid #5f8f24; cursor: grab; }
+.calc-range { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 6px; background: linear-gradient(90deg, #4a751a var(--fill), #e3e8de var(--fill)); }
+.calc-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid #4a751a; box-shadow: 0 2px 8px rgba(0,0,0,.15); cursor: grab; }
+.calc-range::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 2px solid #4a751a; cursor: grab; }
 </style>

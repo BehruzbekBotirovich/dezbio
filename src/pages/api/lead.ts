@@ -31,6 +31,8 @@ export const POST: APIRoute = async ({ request }) => {
     data.problem ? `🪳 ${esc(data.problem)}` : '',
     data.summary ? `🧮 ${esc(data.summary)}` : '',
     `🌐 ${esc(data.lang)} · форма: ${data.source === 'quick' ? 'первый экран' : 'основная'}`,
+    data.page ? `📄 страница: ${esc(data.page)}` : '',
+    data.utm ? `📣 реклама: ${esc(data.utm)}` : '',
   ].filter(Boolean).join('\n');
 
   // Рассылаем всем получателям; заявка считается отправленной, если дошла хотя бы до одного

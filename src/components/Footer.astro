@@ -1,0 +1,51 @@
+---
+// Подвал: серая карточка с крупным брендом. Ссылки ведут на главную, если мы на внутренней странице.
+import Logo from './Logo.astro';
+import { site, districts, type ServiceKey } from '../data/site';
+import { pests, pestUrl } from '../data/pests';
+import type { Dict, Locale } from '../i18n';
+interface Props { t: Dict; lang: Locale; alt?: string }
+const { t, lang, alt } = Astro.props;
+const home = `/${lang}/`;
+const onHome = Astro.url.pathname === home || Astro.url.pathname === `/${lang}`;
+const to = (hash: string) => (onHome ? hash : home + hash);
+const other: Locale = lang === 'ru' ? 'uz' : 'ru';
+const svcKeys: ServiceKey[] = ['insect', 'dis', 'rat', 'odor'];
+const h3 = 'mb-3 text-[12px] font-semibold uppercase tracking-[.14em] text-muted';
+---
+<footer class="pb-28 md:pb-10">
+  <div class="wrap">
+    <div class="relative overflow-hidden rounded-[28px] bg-paper px-6 pt-12 sm:px-10">
+      <div class="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.3fr]">
+        <div class="col-span-2 md:col-span-3 lg:col-span-1">
+          <a href={home} aria-label="Dezbio"><Logo /></a>
+          <p class="mt-4 max-w-[300px] text-[14px] text-muted">{t.footer.lede}</p>
+          <div class="mt-5 flex gap-2">
+            <a class="flex h-11 w-11 items-center justify-center rounded-xl bg-white hover:text-accent" href={site.telegram} target="_blank" rel="noopener" aria-label="Telegram"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.6 20c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.2-8.3c.4-.4-.1-.6-.6-.2L6 13.6l-4.9-1.5c-1.1-.3-1.1-1.1.2-1.6L20.5 3c.9-.3 1.7.2 1.4 1.3Z"/></svg></a>
+            <a class="flex h-11 w-11 items-center justify-center rounded-xl bg-white hover:text-accent" href={site.instagram} target="_blank" rel="noopener" aria-label="Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+          </div>
+        </div>
+        <div><p class={h3}>{t.footer.company}</p>
+          <ul class="grid gap-2 text-[15px]">{t.nav.map((n) => <li><a class="hover:text-accent" href={to(n.href)}>{n.label}</a></li>)}</ul></div>
+        <div><p class={h3}>{t.footer.services}</p>
+          <ul class="grid gap-2 text-[15px]">{svcKeys.map((k) => <li><a class="hover:text-accent" href={to('#services')}>{t.services.items[k].title}</a></li>)}</ul></div>
+        <div><p class={h3}>{t.pestPage.pests}</p>
+          <ul class="grid gap-2 text-[15px]">{pests.map((p) => <li><a class="hover:text-accent" href={pestUrl(lang, p)}>{p[lang].name}</a></li>)}</ul></div>
+        <div class="col-span-2 md:col-span-3 lg:col-span-1"><p class={h3}>{t.footer.contacts}</p>
+          <ul class="grid gap-2 text-[15px]">
+            {site.phones.map((p) => <li><a class="font-semibold hover:text-accent" href={`tel:${p.tel}`}>{p.display}</a></li>)}
+            <li class="text-muted">{t.footer.address}</li>
+            <li><span class="rounded bg-olive px-1.5 py-0.5 text-[12px] font-semibold text-white">24/7</span> <span class="text-muted">{t.footer.hours}</span></li>
+          </ul></div>
+      </div>
+      <p class="mt-10 max-w-[900px] text-[13px] leading-relaxed text-muted">
+        {lang === 'ru' ? 'Работаем во всех районах Ташкента: ' : 'Toshkentning barcha tumanlarida ishlaymiz: '}{districts[lang].join(', ')}.
+      </p>
+      <div class="mt-5 flex flex-wrap justify-between gap-4 border-t border-line pt-5 text-[13px] text-muted">
+        <span>© {site.since}–{new Date().getFullYear()} Dezbio. {t.footer.rights}</span>
+        <a href={alt ?? `/${other}/`} hreflang={other}>{other === 'uz' ? "O'zbekcha" : 'Русский'}</a>
+      </div>
+      <div class="pointer-events-none -mb-[0.1em] mt-6 select-none whitespace-nowrap text-center font-display text-[clamp(110px,33vw,470px)] font-extrabold leading-[.78] text-ink/[.06] before:content-['DEZBIO']" aria-hidden="true"></div>
+    </div>
+  </div>
+</footer>
