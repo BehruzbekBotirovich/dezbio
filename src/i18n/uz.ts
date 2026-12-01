@@ -103,8 +103,8 @@ const uz: Dict = {
       { v: '40 daq', l: "o'rtacha chiqish vaqti" },
       { v: '12 oy', l: 'maksimal kafolat' },
     ],
-    photoAlt: 'Tuman generatori va jihozlari bilan Dezbio mutaxassisi',
-    photoBadge: 'Dezbio brigadasi qanday ishlaydi',
+    photoAlt: 'Kvartirani sovuq tuman bilan ishlov berish',
+    photoBadge: 'Sovuq tuman bilan ishlov',
   },
   process: {
     eyebrow: "Ishlov berish qanday o'tadi",

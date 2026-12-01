@@ -678,7 +678,7 @@ export const pests: Pest[] = [
     },
   },
   {
-    key: 'mold', idx: 8, svc: 'dis', img: '/images/cut-mold.webp', photo: '/images/dz-ozone.webp',
+    key: 'mold', idx: 8, svc: 'dis', img: '/images/cut-mold.webp', photo: '/images/dz-fog-dark.webp',
     slug: { ru: 'plesen', uz: 'mogor' }, guarantee: 6,
     ru: {
       name: 'Плесень',

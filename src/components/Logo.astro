@@ -1,14 +1,9 @@
 ---
-interface Props { dark?: boolean; class?: string }
-const { dark = false, class: cls = '' } = Astro.props;
-const ink = dark ? '#F2F7EE' : '#0F1A12';
-const green = dark ? '#9DFF3A' : '#3F8A12';
+// Логотип Dezbio: знак-щит (public/logo-mark.svg) + надпись DEZBIO.
+interface Props { class?: string; size?: number }
+const { class: cls = '', size = 40 } = Astro.props;
 ---
-<span class={`inline-flex items-center gap-2.5 ${cls}`}>
-  <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true">
-    <path d="M32 5l23.4 13.5v27L32 59 8.6 45.5v-27Z" fill="none" stroke={green} stroke-width="6" stroke-linejoin="round"/>
-    <path d="M32 22l-9 16h18Z" fill="none" stroke={ink} stroke-width="3" stroke-linejoin="round"/>
-    <circle cx="32" cy="22" r="5.5" fill={ink}/><circle cx="23" cy="38" r="5.5" fill={ink}/><circle cx="41" cy="38" r="5.5" fill={green}/>
-  </svg>
-  <span class="font-display text-[34px] font-extrabold leading-none tracking-[.01em]" style={`color:${ink}`}>DEZ<span style={`color:${green}`}>BIO</span></span>
+<span class={`inline-flex items-center gap-2 ${cls}`}>
+  <img src="/logo-mark.svg" alt="" width={Math.round(size * 1064 / 1288)} height={size} decoding="async" />
+  <span class="font-display text-[34px] font-extrabold leading-none tracking-[.01em] text-ink">DEZ<span class="text-brand">BIO</span></span>
 </span>

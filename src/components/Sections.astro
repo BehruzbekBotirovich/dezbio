@@ -9,7 +9,7 @@ import type { Dict, Locale } from '../i18n';
 interface Props { t: Dict; lang: Locale }
 const { t, lang } = Astro.props;
 const svcKeys: ServiceKey[] = ['insect', 'dis', 'rat', 'odor'];
-const svcDims: Record<ServiceKey, [number, number]> = { insect: [455, 720], dis: [301, 680], rat: [645, 640], odor: [262, 720] };
+const svcDims: Record<ServiceKey, [number, number]> = { insect: [455, 720], dis: [258, 720], rat: [645, 640], odor: [262, 720] };
 const svcNames = Object.fromEntries(svcKeys.map((k) => [k, t.services.items[k].title])) as Record<ServiceKey, string>;
 const P = t.form.problems;
 // Сканы документов лежат в public/docs/. Чтобы заменить — положите новый файл с тем же именем.
@@ -115,7 +115,7 @@ const arc = [
       </div>
     </div>
     <div class="reveal relative min-h-[420px] overflow-hidden rounded-[28px] bg-paper">
-      <img src="/images/dz-about.webp" alt={t.about.photoAlt} loading="lazy" class="absolute inset-0 h-full w-full object-cover" />
+      <img src="/images/dz-fog-room.webp" alt={t.about.photoAlt} loading="lazy" class="absolute inset-0 h-full w-full object-cover object-[50%_30%]" />
       <span class="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-medium"><span class="h-2 w-2 rounded-full bg-olive"></span>{t.about.photoBadge}</span>
     </div>
   </div>
